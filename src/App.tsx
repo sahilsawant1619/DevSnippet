@@ -3,22 +3,26 @@ import {Plus, RotateCcw, Search, X} from 'lucide-react';
 import {ConfirmModal} from './components/ConfirmModal';
 import {DetailModal} from './components/DetailModal';
 import {ItemModal} from './components/ItemModal';
+import {ProfileModal} from './components/ProfileModal';
 import {SearchBar} from './components/SearchBar';
 import {CategoryCount, Sidebar} from './components/Sidebar';
 import {SnippetCard} from './components/SnippetCard';
 import {ToastContainer} from './components/Toast';
 import {STARTER_VAULT_ITEMS} from './data/starterData';
-import {FilterView, ToastMessage, VaultItem, VaultItemInput} from './types/vault';
+import {FilterView, ToastMessage, UserProfile, VaultItem, VaultItemInput} from './types/vault';
 import {
   createItemId,
   exportVaultToJson,
+  loadUserProfile,
   loadVaultItems,
   parseAndMergeImportJson,
+  saveUserProfile,
   saveVaultItems,
 } from './utils/storage';
 
 export default function App() {
   const [items, setItems] = useState<VaultItem[]>(() => loadVaultItems());
+  const [profile, setProfile] = useState<UserProfile>(() => loadUserProfile());
   const [activeView, setActiveView] = useState<FilterView>('all');
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [activeTag, setActiveTag] = useState<string | null>(null);
@@ -26,6 +30,7 @@ export default function App() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   const [isItemModalOpen, setIsItemModalOpen] = useState(false);
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<VaultItem | null>(null);
   const [expandedItemId, setExpandedItemId] = useState<string | null>(null);
   const [pendingDeleteItem, setPendingDeleteItem] = useState<VaultItem | null>(null);
@@ -228,6 +233,12 @@ export default function App() {
     pushToast('success', 'Restored 4 starter items');
   };
 
+  const handleSaveProfile = (nextProfile: UserProfile) => {
+    setProfile(nextProfile);
+    saveUserProfile(nextProfile);
+    pushToast('success', 'Profile updated');
+  };
+
   const hasActiveFilters =
     activeView !== 'all' ||
     activeCategory !== null ||
@@ -245,6 +256,8 @@ export default function App() {
         categories={categories}
         onExportJson={handleExportJson}
         onImportFile={handleImportFile}
+        profile={profile}
+        onOpenProfile={() => setIsProfileModalOpen(true)}
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
@@ -389,6 +402,14 @@ export default function App() {
         }
         onCancel={() => setPendingDeleteItem(null)}
         onConfirm={handleConfirmDelete}
+      />
+
+      <ProfileModal
+        isOpen={isProfileModalOpen}
+        profile={profile}
+        counts={counts}
+        onClose={() => setIsProfileModalOpen(false)}
+        onSaveProfile={handleSaveProfile}
       />
 
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />

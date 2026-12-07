@@ -4,12 +4,14 @@ import {
   Download,
   Hash,
   LayoutGrid,
+  SlidersHorizontal,
   Sparkles,
   Star,
   Upload,
   X,
 } from 'lucide-react';
-import {FilterView} from '../types/vault';
+import {FilterView, UserProfile} from '../types/vault';
+import {getProfileInitials} from './ProfileModal';
 
 export interface CategoryCount {
   name: string;
@@ -30,6 +32,8 @@ interface SidebarProps {
   categories: CategoryCount[];
   onExportJson: () => void;
   onImportFile: (file: File) => void;
+  profile: UserProfile;
+  onOpenProfile: () => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
 }
@@ -43,6 +47,8 @@ export function Sidebar({
   categories,
   onExportJson,
   onImportFile,
+  profile,
+  onOpenProfile,
   mobileOpen,
   onCloseMobile,
 }: SidebarProps) {
@@ -206,25 +212,62 @@ export function Sidebar({
         )}
       </div>
 
-      {/* Bottom Data Portability Actions */}
-      <div className="p-3 border-t border-[#1D2026] space-y-2 shrink-0">
+      {/* Profile & App Info + Data Portability Actions */}
+      <div className="p-3 border-t border-[#1D2026] space-y-2.5 shrink-0">
         <button
           type="button"
-          onClick={onExportJson}
-          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-[#121417] hover:bg-[#181B20] border border-[#22262C] hover:border-[#323842] text-[13px] font-medium text-[#D1D5DB] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B5563]"
+          onClick={() => {
+            onOpenProfile();
+            onCloseMobile();
+          }}
+          aria-label="Open profile and app info"
+          className="w-full text-left p-2.5 rounded-lg bg-[#121417] hover:bg-[#171A20] border border-[#22262C] hover:border-[#323842] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B5563] group"
         >
-          <Upload className="w-4 h-4 text-[#9CA3AF]" />
-          <span>Export JSON</span>
+          <div className="flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-8 h-8 rounded-lg bg-[#1B1F25] border border-[#2A303A] flex items-center justify-center text-[11.5px] font-semibold font-mono text-[#F3F4F6] shrink-0">
+                {getProfileInitials(profile.name)}
+              </span>
+              <div className="min-w-0">
+                <div className="text-[13px] font-medium text-[#F3F4F6] truncate">
+                  {profile.name}
+                </div>
+                <div className="text-[11.5px] text-[#8B949E] truncate">
+                  {profile.role}
+                </div>
+              </div>
+            </div>
+            <SlidersHorizontal className="w-3.5 h-3.5 text-[#6E7681] group-hover:text-[#D1D5DB] shrink-0 transition-colors" />
+          </div>
+
+          <div className="mt-2 pt-2 border-t border-[#1D2026] flex items-center gap-1.5 text-[11px] text-[#6E7681] tabular-nums truncate">
+            <span className="text-[#9CA3AF]">DevSnippet</span>
+            <span aria-hidden="true">·</span>
+            <span>Local Vault</span>
+            <span aria-hidden="true">·</span>
+            <span>{counts.all} items</span>
+          </div>
         </button>
 
-        <button
-          type="button"
-          onClick={() => fileInputRef.current?.click()}
-          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-[#121417] hover:bg-[#181B20] border border-[#22262C] hover:border-[#323842] text-[13px] font-medium text-[#D1D5DB] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B5563]"
-        >
-          <Download className="w-4 h-4 text-[#9CA3AF]" />
-          <span>Import JSON</span>
-        </button>
+        <div className="space-y-2">
+          <button
+            type="button"
+            onClick={onExportJson}
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-[#121417] hover:bg-[#181B20] border border-[#22262C] hover:border-[#323842] text-[13px] font-medium text-[#D1D5DB] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B5563]"
+          >
+            <Upload className="w-4 h-4 text-[#9CA3AF]" />
+            <span>Export JSON</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-[#121417] hover:bg-[#181B20] border border-[#22262C] hover:border-[#323842] text-[13px] font-medium text-[#D1D5DB] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B5563]"
+          >
+            <Download className="w-4 h-4 text-[#9CA3AF]" />
+            <span>Import JSON</span>
+          </button>
+        </div>
 
         <input
           ref={fileInputRef}

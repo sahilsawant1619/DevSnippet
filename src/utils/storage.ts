@@ -1,7 +1,14 @@
 import {STARTER_VAULT_ITEMS} from '../data/starterData';
-import {ExportPayload, ItemType, VaultItem} from '../types/vault';
+import {ExportPayload, ItemType, UserProfile, VaultItem} from '../types/vault';
 
 const STORAGE_KEY = 'devsnippet_vault_v1';
+const PROFILE_STORAGE_KEY = 'devsnippet_profile_v1';
+
+export const DEFAULT_USER_PROFILE: UserProfile = {
+  name: 'Developer',
+  role: 'Software Engineer',
+  email: 'local@devsnippet',
+};
 
 export function createItemId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -192,3 +199,42 @@ export function parseAndMergeImportJson(
     updatedCount,
   };
 }
+
+export function loadUserProfile(): UserProfile {
+  try {
+    const raw = window.localStorage.getItem(PROFILE_STORAGE_KEY);
+    if (!raw) {
+      return DEFAULT_USER_PROFILE;
+    }
+    const parsed: unknown = JSON.parse(raw);
+    if (!isRecord(parsed)) {
+      return DEFAULT_USER_PROFILE;
+    }
+    return {
+      name:
+        typeof parsed.name === 'string' && parsed.name.trim()
+          ? parsed.name.trim()
+          : DEFAULT_USER_PROFILE.name,
+      role:
+        typeof parsed.role === 'string' && parsed.role.trim()
+          ? parsed.role.trim()
+          : DEFAULT_USER_PROFILE.role,
+      email:
+        typeof parsed.email === 'string' && parsed.email.trim()
+          ? parsed.email.trim()
+          : DEFAULT_USER_PROFILE.email,
+    };
+  } catch {
+    return DEFAULT_USER_PROFILE;
+  }
+}
+
+export function saveUserProfile(profile: UserProfile): boolean {
+  try {
+    window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
